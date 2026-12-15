@@ -7,12 +7,14 @@
   <!-- An empty icon, so the browser doesn't log an error looking for favicon.ico -->
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="assets/site.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 </head>
 <body>
   <div class="wrap">
     <header class="site-header">
       <h1>College-town home sales</h1>
       <p>Ten questions about 35,442 home sales around 11 university campuses in 18 cities and towns.</p>
+      <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false">Dark mode</button>
       <div class="rules">
         <strong>How the numbers are computed.</strong> Sales from $10,000 to $5,000,000 are used unless a question says otherwise.
         Medians are used unless a question asks for the mean. Days on market is contract date minus list date, using only sales with both dates.
@@ -32,7 +34,9 @@
         <li><a href="#q8">Q8</a></li>
         <li><a href="#q9">Q9</a></li>
         <li><a href="#q10">Q10</a></li>
+        <li><a href="#explore">Explore</a></li>
         <li><a href="#insights">Insights</a></li>
+        <li><a href="#methods">Methods</a></li>
       </ol>
     </nav>
 
@@ -63,6 +67,7 @@
         <p class="q-label">Q4</p>
         <h2 id="q4-title">How did the median sale price change by campus area from 2024 to 2025?</h2>
         <p class="q-answer" id="a4" aria-live="polite"></p>
+        <div class="chart-box" id="c4"></div>
         <div id="v4"></div>
       </section>
 
@@ -86,6 +91,7 @@
         <h2 id="q7-title">For a chosen number of bedrooms, which city has the lowest median sale price?</h2>
         <div class="filters" id="q7-controls"></div>
         <p class="q-answer" id="a7" aria-live="polite"></p>
+        <div class="chart-box" id="c7"></div>
         <div id="v7"></div>
       </section>
 
@@ -112,6 +118,30 @@
         <p class="q-answer" id="a10" aria-live="polite"></p>
       </section>
 
+      <section class="q" id="explore" aria-labelledby="explore-title">
+        <p class="q-label">Explore</p>
+        <h2 id="explore-title">Filter the sales yourself</h2>
+        <p class="q-note">These filters change everything in this section: the key numbers, the map, the price histogram, the table and the comparison. Q1 to Q6 never change, and Q7 to Q10 keep their own controls. Click a city on the map to filter to it. Your settings are kept in the page address, so a copied link opens the same view.</p>
+
+        <div class="filters explore-filters" id="ex-filters"></div>
+        <div class="keys" id="ex-keys" aria-live="polite"></div>
+
+        <div class="map" id="ex-map" role="region" aria-label="Map of the 18 cities, sized by number of sales"></div>
+        <p class="q-note">Each marker is one city, placed at the median location of its sales. Its size shows how many sales it has, and a faint marker has no sales under the current filters.</p>
+
+        <h3 class="sub-h">Sale prices</h3>
+        <div class="chart-box" id="ex-hist"></div>
+
+        <h3 class="sub-h">Results by city</h3>
+        <p class="q-note">Select a column heading to sort. Select it again to reverse the order.</p>
+        <div id="ex-table"></div>
+
+        <h3 class="sub-h">Compare two places</h3>
+        <p class="q-note">The comparison uses the other filters above. When comparing cities, the campus area filter still applies. When comparing campus areas, the city filter still applies.</p>
+        <div class="filters" id="ex-compare-controls"></div>
+        <div id="ex-compare"></div>
+      </section>
+
       <section class="q" id="insights" aria-labelledby="insights-title">
         <p class="q-label">Insights</p>
         <h2 id="insights-title">Insights</h2>
@@ -131,6 +161,35 @@
           <p>A notebook would have made the first two problems harder to see, because a missing table only shows up when you look at the page. For this project I would use the agent for building, and keep a second, independent calculation for the numbers.</p>
         </article>
       </section>
+
+      <section class="q" id="methods" aria-labelledby="methods-title">
+        <p class="q-label">Data and methods</p>
+        <h2 id="methods-title">Rules, definitions and sources</h2>
+
+        <h3 class="sub-h">Price rule</h3>
+        <p>Sales from $10,000 to $5,000,000, inclusive, are used for every question that does not say otherwise. The data has <span id="m-low"></span> sales under $10,000, <span id="m-zero"></span> of them at $0, and <span id="m-high"></span> sales over $5,000,000. Of <span id="m-total"></span> sales, <span id="m-scope"></span> are in scope. Q2 and Q3 also use all rows, as their questions ask. The cap is a scope rule. It does not claim that every sale above $5,000,000 is wrong.</p>
+
+        <h3 class="sub-h">Days on market</h3>
+        <p>Days on market is the contract date minus the list date, in days. Only sales with both dates are used: <span id="m-dom"></span> sales (<span id="m-dom-pct"></span>). A blank date is never treated as zero.</p>
+
+        <h3 class="sub-h">Missing values</h3>
+        <ul class="methods-list">
+          <li>A blank value is left out of any calculation that needs it. It is never counted as zero.</li>
+          <li>A living area of 0 is treated as missing. <span id="m-area-unknown"></span> sales have no living area.</li>
+          <li>Year built is missing for <span id="m-built-unknown"></span> sales.</li>
+          <li>Garage, basement and fireplace: a blank means unknown, not no. Unknown is its own choice in the filters. Unknown counts are garage <span id="m-garage-unknown"></span>, basement <span id="m-base-unknown"></span> and fireplace <span id="m-fire-unknown"></span>.</li>
+          <li>A range filter set to its full span keeps sales with blank values. A narrower range leaves them out.</li>
+        </ul>
+
+        <h3 class="sub-h">Locations</h3>
+        <p>The dataset has no campus coordinates. Each city's marker sits at the median latitude and longitude of its sales. Campus areas are the nearest campus assigned in the data.</p>
+
+        <h3 class="sub-h">Charts</h3>
+        <p>Horizontal bars (Q1, Q6), column charts (Q4 and the price histogram), a dot plot (Q7), a line chart (Q9), a map, and sortable tables.</p>
+
+        <h3 class="sub-h">Source</h3>
+        <p>College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026. Values are as reported by the collection source and are not verified against county records.</p>
+      </section>
     </main>
 
     <footer>
@@ -138,6 +197,9 @@
     </footer>
   </div>
 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="assets/charts.js"></script>
   <script src="assets/site.js"></script>
+  <script src="assets/explore.js"></script>
 </body>
 </html>

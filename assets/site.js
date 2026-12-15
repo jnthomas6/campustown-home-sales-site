@@ -146,6 +146,24 @@
     return s;
   }
 
+  // Helpers shared with explore.js and the charts
+  window.SiteLib = {
+    SCOPE_MIN: SCOPE_MIN, SCOPE_MAX: SCOPE_MAX, MILLION: MILLION, MONTHS: MONTHS,
+    usd: usd, num: num, dec: dec, pctText: pctText, signedPct: signedPct,
+    median: median, mean: mean, sum: sum, joinNames: joinNames,
+    groupBy: groupBy, bestOf: bestOf, rankMap: rankMap,
+    el: el, clear: clear, table: table, bars: bars
+  };
+
+  // Short campus names for chart labels
+  function shortCampus(name) {
+    return name.replace(/^The /, '').replace(/^University of /, '')
+      .replace(' University', '').replace('Pennsylvania State', 'Penn State');
+  }
+
+  var resolveReady;
+  window.SiteReady = new Promise(function (resolve) { resolveReady = resolve; });
+
   var DATA = null;
   var rows = [];
   var cityName = [];
@@ -261,6 +279,15 @@
     setText('a4', largest.name + ' had the largest increase, ' + signedPct(largest.value) +
       ' (median ' + usd(largest.m24) + ' in 2024, ' + usd(largest.m25) + ' in 2025). ' + decText);
 
+    window.SiteCharts.column(document.getElementById('c4'), items.map(function (it) {
+      return shortCampus(it.name);
+    }), items.map(function (it) { return it.value; }), {
+      format: function (v) { return dec(v) + '%'; },
+      valueLabels: true,
+      rotateLabels: true,
+      height: 320,
+      label: 'Column chart of the percent change in median sale price by campus area, 2024 to 2025'
+    });
     document.getElementById('v4').replaceChildren(table(
       ['Campus area', 'Sales 2024', 'Median 2024', 'Sales 2025', 'Median 2025', 'Change'],
       items.map(function (it) {
@@ -329,6 +356,11 @@
     var low = bestOf(items, false);
     setText('a7', 'For ' + beds + '-bedroom sales, the lowest median sale price is ' +
       joinNames(low.map(function (l) { return l.name; })) + ': ' + usd(low[0].value) + '.');
+    window.SiteCharts.dot(document.getElementById('c7'), items.map(function (it) { return it.name; }),
+      items.map(function (it) { return it.value; }), {
+        format: usd,
+        label: 'Dot plot of median sale price by city for ' + beds + '-bedroom sales'
+      });
     document.getElementById('v7').replaceChildren(table(
       ['City', 'Sales', 'Median sale price'],
       items.map(function (it) { return [it.name, num(it.n), usd(it.value)]; }), 1));
@@ -384,9 +416,12 @@
     setText('a9', cityName[city] + ' had ' + num(list.length) + ' sales in ' + year +
       '. The month with the most sales ' + (top.length > 1 ? 'are ' : 'is ') +
       joinNames(top.map(function (t) { return t.name; })) + ', with ' + num(top[0].value) + '.');
-    bars(document.getElementById('v9'), items.map(function (it) {
-      return { label: it.name, value: it.value, text: it.text };
-    }));
+    window.SiteCharts.line(document.getElementById('v9'), MONTHS.map(function (m) { return m.slice(0, 3); }),
+      counts, {
+        format: num,
+        labelMax: true,
+        label: 'Line chart of sales per month in ' + cityName[city] + ' in ' + year
+      });
   }
 
   // ---------- Q10: median distance to campus for a campus, budget and bedrooms ----------
@@ -578,11 +613,18 @@
       cityName = json.cities.map(function (c) { return c.city + ', ' + c.state; });
       campusName = json.campuses;
       rows = json.rows.map(function (r) {
-        return { c: r[0], u: r[1], p: r[2], b: r[3], d: r[4], y: r[5], m: r[6], mi: r[7], t: r[8] };
+        return {
+          c: r[0], u: r[1], p: r[2], b: r[3], d: r[4], y: r[5], m: r[6], mi: r[7], t: r[8],
+          lat: r[9], lon: r[10], area: r[11], yb: r[12], garage: r[13], base: r[14], fire: r[15]
+        };
       });
       fillOptions();
       wireControls();
       renderAll();
+      resolveReady({
+        rows: rows, cityName: cityName, campusName: campusName,
+        cities: DATA.cities, campuses: DATA.campuses, shortCampus: shortCampus
+      });
     })
     .catch(function (err) {
       showError('The data could not be loaded (' + err.message + ').');
