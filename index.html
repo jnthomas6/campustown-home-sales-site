@@ -3,170 +3,120 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Median sale price by city</title>
+  <title>College-town home sales</title>
   <!-- An empty icon, so the browser doesn't log an error looking for favicon.ico -->
   <link rel="icon" href="data:,">
-  <style>
-    /* Colour roles from the dataviz reference palette: blue for the single series,
-       light and dark steps, with neutral surfaces and text tokens. */
-    :root {
-      color-scheme: light dark;
-      --page: #f9f9f7;
-      --surface-1: #fcfcfb;
-      --text-primary: #0b0b0b;
-      --text-secondary: #52514e;
-      --text-muted: #898781;
-      --series-1: #2a78d6;
-      --gridline: #e1e0d9;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) {
-        --page: #0d0d0d;
-        --surface-1: #1a1a19;
-        --text-primary: #f0efec;
-        --text-secondary: #c3c2b7;
-        --text-muted: #898781;
-        --series-1: #3987e5;
-        --gridline: #2c2c2a;
-      }
-    }
-    :root[data-theme="dark"] {
-      --page: #0d0d0d;
-      --surface-1: #1a1a19;
-      --text-primary: #f0efec;
-      --text-secondary: #c3c2b7;
-      --text-muted: #898781;
-      --series-1: #3987e5;
-      --gridline: #2c2c2a;
-    }
-    body {
-      max-width: 40rem;
-      margin: 0 auto;
-      padding: 3rem 1rem;
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-      line-height: 1.5;
-      background: var(--page);
-      color: var(--text-primary);
-    }
-    h1 { font-size: 1.75rem; margin: 0 0 0.5rem; }
-    .lede { margin: 0 0 2rem; color: var(--text-secondary); }
-
-    .chart { background: var(--surface-1); border: 1px solid rgba(11, 11, 11, 0.10); border-radius: 0.5rem; padding: 1.25rem 1rem; }
-    .chart h2 { font-size: 1.125rem; margin: 0; }
-    .chart .subtitle { margin: 0.25rem 0 1rem; font-size: 0.875rem; color: var(--text-secondary); }
-    .chart-status { color: var(--text-secondary); }
-
-    .bars { list-style: none; margin: 0; padding: 0; }
-    .bar-row {
-      display: grid;
-      grid-template-columns: minmax(7.5rem, 11rem) 1fr;
-      align-items: center;
-      gap: 0.75rem;
-      padding: 0.3rem 0;
-      border-top: 1px solid var(--gridline);
-    }
-    .bar-row:first-child { border-top: 0; }
-    @media (max-width: 30rem) {
-      /* Phone: name above its bar, so the bar gets the full width */
-      .bar-row { grid-template-columns: 1fr; gap: 0.25rem; }
-    }
-    .bar-name { font-size: 0.875rem; color: var(--text-primary); }
-    .bar-name small { display: block; color: var(--text-muted); font-size: 0.75rem; }
-    .bar-track { position: relative; height: 1.25rem; }
-    .bar-fill {
-      position: absolute;
-      left: 0;
-      top: 0;
-      bottom: 0;
-      background: var(--series-1);
-      border-radius: 0 4px 4px 0; /* 4px rounded data end, square at the baseline */
-    }
-    .bar-value {
-      position: absolute;
-      top: 50%;
-      transform: translateY(-50%);
-      white-space: nowrap;
-      font-size: 0.875rem;
-      font-variant-numeric: tabular-nums;
-      color: var(--text-primary);
-    }
-
-    .chart-note { margin: 1rem 0 0; font-size: 0.8125rem; color: var(--text-secondary); }
-    footer { margin-top: 3rem; font-size: 0.875rem; color: var(--text-muted); }
-  </style>
+  <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
-  <main>
-    <h1>College-town home sales</h1>
-    <p class="lede">Median sale price in each of the 18 cities and towns in the dataset.</p>
+  <div class="wrap">
+    <header class="site-header">
+      <h1>College-town home sales</h1>
+      <p>Ten questions about 35,442 home sales around 11 university campuses in 18 cities and towns.</p>
+      <div class="rules">
+        <strong>How the numbers are computed.</strong> Sales from $10,000 to $5,000,000 are used unless a question says otherwise.
+        Medians are used unless a question asks for the mean. Days on market is contract date minus list date, using only sales with both dates.
+        Q7 to Q10 have their own controls; Q1 to Q6 never change.
+      </div>
+    </header>
 
-    <figure class="chart" aria-labelledby="chart-title">
-      <h2 id="chart-title">Median sale price by city</h2>
-      <p class="subtitle">Sales of $10,000 or more. Sales under $10,000 are left out.</p>
-      <p class="chart-status" id="chart-status" role="status">Loading the chart…</p>
-      <ol class="bars" id="bars" hidden></ol>
-      <p class="chart-note" id="chart-note" hidden></p>
-    </figure>
-  </main>
-  <footer>
-    <p>Data: College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026.</p>
-  </footer>
+    <nav class="qnav" aria-label="Questions">
+      <ol>
+        <li><a href="#q1">Q1</a></li>
+        <li><a href="#q2">Q2</a></li>
+        <li><a href="#q3">Q3</a></li>
+        <li><a href="#q4">Q4</a></li>
+        <li><a href="#q5">Q5</a></li>
+        <li><a href="#q6">Q6</a></li>
+        <li><a href="#q7">Q7</a></li>
+        <li><a href="#q8">Q8</a></li>
+        <li><a href="#q9">Q9</a></li>
+        <li><a href="#q10">Q10</a></li>
+      </ol>
+    </nav>
 
-  <script>
-    (async function () {
-      var status = document.getElementById('chart-status');
-      var list = document.getElementById('bars');
-      var note = document.getElementById('chart-note');
-      var usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
-      var int = new Intl.NumberFormat('en-US');
-      try {
-        // Relative path: GitHub Pages serves the site from a subfolder.
-        var response = await fetch('data/city_median_sale_price.json');
-        if (!response.ok) throw new Error('HTTP ' + response.status);
-        var data = await response.json();
+    <main>
+      <section class="q" id="q1" aria-labelledby="q1-title">
+        <p class="q-label">Q1</p>
+        <h2 id="q1-title">Which city has the highest median sale price?</h2>
+        <p class="q-answer" id="a1" aria-live="polite">Loading…</p>
+        <div id="v1"></div>
+      </section>
 
-        // Bars are scaled to the largest median, with the longest bar at 62% of the
-        // track so the value label fits to its right on a phone.
-        var largest = Math.max.apply(null, data.cities.map(function (c) { return c.median_sale_price; }));
-        data.cities.forEach(function (c) {
-          var row = document.createElement('li');
-          row.className = 'bar-row';
+      <section class="q" id="q2" aria-labelledby="q2-title">
+        <p class="q-label">Q2</p>
+        <h2 id="q2-title">Which city's mean sale price is furthest above its median, using all rows?</h2>
+        <p class="q-answer" id="a2" aria-live="polite"></p>
+        <p class="q-note" id="e2"></p>
+        <div id="v2"></div>
+      </section>
 
-          var name = document.createElement('span');
-          name.className = 'bar-name';
-          name.textContent = c.city + ', ' + c.state;
-          var sales = document.createElement('small');
-          sales.textContent = int.format(c.sales) + ' sales';
-          name.appendChild(sales);
+      <section class="q" id="q3" aria-labelledby="q3-title">
+        <p class="q-label">Q3</p>
+        <h2 id="q3-title">How do the city rankings by mean sale price change when the price scope is applied?</h2>
+        <p class="q-answer" id="a3" aria-live="polite"></p>
+        <div id="v3"></div>
+      </section>
 
-          var track = document.createElement('span');
-          track.className = 'bar-track';
-          var width = (c.median_sale_price / largest * 62).toFixed(2) + '%';
-          var fill = document.createElement('span');
-          fill.className = 'bar-fill';
-          fill.style.width = width;
-          var value = document.createElement('span');
-          value.className = 'bar-value';
-          value.style.left = 'calc(' + width + ' + 0.5rem)';
-          value.textContent = usd.format(Math.round(c.median_sale_price));
-          track.appendChild(fill);
-          track.appendChild(value);
+      <section class="q" id="q4" aria-labelledby="q4-title">
+        <p class="q-label">Q4</p>
+        <h2 id="q4-title">How did the median sale price change by campus area from 2024 to 2025?</h2>
+        <p class="q-answer" id="a4" aria-live="polite"></p>
+        <div id="v4"></div>
+      </section>
 
-          row.appendChild(name);
-          row.appendChild(track);
-          list.appendChild(row);
-        });
+      <section class="q" id="q5" aria-labelledby="q5-title">
+        <p class="q-label">Q5</p>
+        <h2 id="q5-title">What is the median days on market by campus area?</h2>
+        <p class="q-answer" id="a5" aria-live="polite"></p>
+        <div id="v5"></div>
+      </section>
 
-        status.hidden = true;
-        list.hidden = false;
-        note.textContent = 'Left out: ' + int.format(data.rows_excluded_under_minimum) +
-          ' sales under $10,000, of ' + int.format(data.total_rows) + ' rows. ' +
-          'Medians are computed by scripts/city_median_sale_price.py from data/college_town_home_sales.csv.';
-        note.hidden = false;
-      } catch (error) {
-        status.textContent = 'The chart data could not be loaded (' + error.message + ').';
-      }
-    })();
-  </script>
+      <section class="q" id="q6" aria-labelledby="q6-title">
+        <p class="q-label">Q6</p>
+        <h2 id="q6-title">What share of the sale price goes to annual property tax, by campus area?</h2>
+        <p class="q-answer" id="a6" aria-live="polite"></p>
+        <p class="q-note" id="n6"></p>
+        <div id="v6"></div>
+      </section>
+
+      <section class="q" id="q7" aria-labelledby="q7-title">
+        <p class="q-label">Q7</p>
+        <h2 id="q7-title">For a chosen number of bedrooms, which city has the lowest median sale price?</h2>
+        <div class="filters" id="q7-controls"></div>
+        <p class="q-answer" id="a7" aria-live="polite"></p>
+        <div id="v7"></div>
+      </section>
+
+      <section class="q" id="q8" aria-labelledby="q8-title">
+        <p class="q-label">Q8</p>
+        <h2 id="q8-title">For a chosen price range, which city has the shortest median days on market?</h2>
+        <div class="filters" id="q8-controls"></div>
+        <p class="q-answer" id="a8" aria-live="polite"></p>
+        <div id="v8"></div>
+      </section>
+
+      <section class="q" id="q9" aria-labelledby="q9-title">
+        <p class="q-label">Q9</p>
+        <h2 id="q9-title">For a chosen city and year, how many sales were recorded in each month?</h2>
+        <div class="filters" id="q9-controls"></div>
+        <p class="q-answer" id="a9" aria-live="polite"></p>
+        <div id="v9"></div>
+      </section>
+
+      <section class="q" id="q10" aria-labelledby="q10-title">
+        <p class="q-label">Q10</p>
+        <h2 id="q10-title">For a chosen campus area, budget and bedroom count, what is the median distance to campus?</h2>
+        <div class="filters" id="q10-controls"></div>
+        <p class="q-answer" id="a10" aria-live="polite"></p>
+      </section>
+    </main>
+
+    <footer>
+      <p>Data: College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026.</p>
+    </footer>
+  </div>
+
+  <script src="assets/site.js"></script>
 </body>
 </html>
