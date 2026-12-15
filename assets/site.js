@@ -474,7 +474,73 @@
     return wrap;
   }
 
+  // ---------- P1 (Insights): effect of the price rule ----------
+  function renderP1() {
+    var all = rows.filter(function (r) { return r.p !== null; });
+    var scope = all.filter(inScope);
+    var lowCount = all.filter(function (r) { return r.p < SCOPE_MIN; }).length;
+    var highCount = all.filter(function (r) { return r.p > SCOPE_MAX; }).length;
+    var maxSale = Math.max.apply(null, all.map(function (r) { return r.p; }));
+    var gAll = groupBy(all, function (r) { return r.c; });
+    var gScope = groupBy(scope, function (r) { return r.c; });
+
+    var cities = Object.keys(gAll).map(function (k) {
+      var pa = gAll[k].map(function (r) { return r.p; });
+      var ps = (gScope[k] || []).map(function (r) { return r.p; });
+      return {
+        name: cityName[+k], rowsAll: gAll[k],
+        meanAll: mean(pa), meanScope: mean(ps),
+        medAll: median(pa), medScope: median(ps)
+      };
+    });
+    cities.forEach(function (c) {
+      c.change = (c.meanScope - c.meanAll) / c.meanAll * 100;
+      c.medGap = Math.abs(c.medScope - c.medAll);
+    });
+
+    var rankAll = rankMap(cities.map(function (c) { return { name: c.name, value: c.meanAll }; }));
+    var rankScope = rankMap(cities.map(function (c) { return { name: c.name, value: c.meanScope }; }));
+    var rankChanges = cities.filter(function (c) { return rankAll[c.name] !== rankScope[c.name]; }).length;
+
+    var byMedian = cities.slice().sort(function (a, b) { return b.medGap - a.medGap; })[0];
+    var byMean = cities.slice().sort(function (a, b) { return a.change - b.change; })[0];
+
+    // The single largest sale in the city with the biggest mean change, and the mean without it
+    var athMax = Math.max.apply(null, byMean.rowsAll.map(function (r) { return r.p; }));
+    var withoutMax = byMean.rowsAll.filter(function (r) { return r.p !== athMax; }).map(function (r) { return r.p; });
+    var meanWithoutMax = mean(withoutMax);
+
+    var zeroCount = all.filter(function (r) { return r.p === 0; }).length;
+    var excludedCount = lowCount + highCount;
+    var textBox = document.getElementById('p1-text');
+    clear(textBox);
+    [
+      'The problem is that some prices are impossible. The data has ' + num(lowCount) +
+        ' sales under $10,000, ' + num(zeroCount) + ' of them at $0, and ' + num(highCount) +
+        ' sales over $5,000,000, up to ' + usd(maxSale) + '. Together those ' + num(excludedCount) +
+        ' rows are ' + pctText(excludedCount / all.length * 100) + ' of all sales. I used sales from $10,000 to $5,000,000 for every question that does not say otherwise, and Q2 and Q3 show all rows as their question asks.',
+      'Medians barely move. The largest change in any city\'s median is ' + usd(byMedian.medGap) + ', in ' +
+        byMedian.name + ', from ' + usd(byMedian.medAll) + ' to ' + usd(byMedian.medScope) +
+        '. A median depends on the middle sale, so ' + num(excludedCount) + ' extreme sales cannot shift it much.',
+      'Means move a lot where an extreme sale sits. ' + byMean.name + '\'s mean falls from ' + usd(byMean.meanAll) +
+        ' with all rows to ' + usd(byMean.meanScope) + ' in scope, a change of ' + signedPct(byMean.change) +
+        '. Removing its single largest sale alone brings the mean to ' + usd(meanWithoutMax) + '.',
+      'The rule also changes rankings. ' + num(rankChanges) + ' cities change rank when the rule is applied. ' +
+        byMean.name + ' moves from rank ' + rankAll[byMean.name] + ' to rank ' + rankScope[byMean.name] +
+        ' by mean, so a ranking built on all rows would place it ahead of cities that it trails in scope.',
+      'The cap is a scope decision, not proof that these sales are wrong. Some sales above $5,000,000 may be real luxury homes. The rule is stated at the top of the page and applied the same way to every question.'
+    ].forEach(function (text) { textBox.appendChild(el('p', '', text)); });
+
+    var top = cities.slice().sort(function (a, b) { return Math.abs(b.change) - Math.abs(a.change); }).slice(0, 5);
+    document.getElementById('p1-table').replaceChildren(table(
+      ['City', 'Mean, all rows', 'Mean, in scope', 'Change in mean', 'Median, all rows', 'Median, in scope'],
+      top.map(function (c) {
+        return [c.name, usd(c.meanAll), usd(c.meanScope), signedPct(c.change), usd(c.medAll), usd(c.medScope)];
+      }), 1));
+  }
+
   function renderAll() {
+    renderP1();
     renderQ1();
     renderQ2();
     renderQ3();

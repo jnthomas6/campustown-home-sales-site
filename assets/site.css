@@ -184,6 +184,11 @@ a { color: var(--text-primary); }
 .data-table th { font-weight: 600; color: var(--text-secondary); font-size: 0.8125rem; }
 .data-table td.num, .data-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
 
+.insight { margin: 0 0 2.5rem; }
+.insight h3 { font-size: 1.125rem; margin: 0 0 0.75rem; font-weight: 600; }
+.insight p { margin: 0 0 0.875rem; }
+.insight code { font-size: 0.875em; }
+
 .empty { color: var(--text-secondary); font-style: italic; }
 .status { color: var(--text-secondary); }
 

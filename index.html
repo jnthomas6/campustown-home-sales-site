@@ -32,6 +32,7 @@
         <li><a href="#q8">Q8</a></li>
         <li><a href="#q9">Q9</a></li>
         <li><a href="#q10">Q10</a></li>
+        <li><a href="#insights">Insights</a></li>
       </ol>
     </nav>
 
@@ -109,6 +110,26 @@
         <h2 id="q10-title">For a chosen campus area, budget and bedroom count, what is the median distance to campus?</h2>
         <div class="filters" id="q10-controls"></div>
         <p class="q-answer" id="a10" aria-live="polite"></p>
+      </section>
+
+      <section class="q" id="insights" aria-labelledby="insights-title">
+        <p class="q-label">Insights</p>
+        <h2 id="insights-title">Insights</h2>
+
+        <article class="insight" id="p1" aria-labelledby="p1-title">
+          <h3 id="p1-title">P1. Data quality: some prices are impossible</h3>
+          <div id="p1-text"></div>
+          <p class="q-fixed">Table: all rows against sales from $10,000 to $5,000,000, for the five cities whose mean changes most.</p>
+          <div id="p1-table"></div>
+        </article>
+
+        <article class="insight" id="p2" aria-labelledby="p2-title">
+          <h3 id="p2-title">P2. Working with a coding agent</h3>
+          <p>In a notebook I would write each step, run it, and keep the results in the kernel. The agent did the same kind of work, but every step ended up as a file in the repository. <code>scripts/build_site_data.py</code> turns the CSV into <code>data/site_rows.json</code>, and the page computes each answer from that file in the browser. That made the work traceable, and the numbers easy to re-check.</p>
+          <p>The biggest saving was checking. Before the page was built, the agent wrote a separate Python script to compute Q1 to Q10 directly from the CSV. The browser answers matched it for every question. That comparison was faster than checking by hand in a notebook.</p>
+          <p>Mistakes were the real test. The first request assumed a table and a $10,000 rule were already on the page. They were not, and the agent said so instead of inventing them. A phone-width screenshot showed the Q3 and Q4 tables wrapping into tall, narrow columns, which I fixed with a minimum table width. The bar chart from the first pull request used no upper price limit, so its medians differed from Q1 by up to $2,000. I found that only by comparing the two pages.</p>
+          <p>A notebook would have made the first two problems harder to see, because a missing table only shows up when you look at the page. For this project I would use the agent for building, and keep a second, independent calculation for the numbers.</p>
+        </article>
       </section>
     </main>
 
