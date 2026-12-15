@@ -23,6 +23,12 @@
     return svg;
   }
 
+  // Fill for mark i. With opts.highlight, answer marks use the accent and the rest are quiet.
+  function colorFor(opts, i) {
+    if (!opts.highlight) return 'var(--series-1)';
+    return opts.highlight[i] ? 'var(--accent)' : 'var(--quiet)';
+  }
+
   function label(svg, x, y, str, o) {
     o = o || {};
     var t = node('text', {
@@ -87,7 +93,7 @@
       var top = Math.min(y(0), y(v)), h = Math.max(1, Math.abs(y(v) - y(0)));
       svg.appendChild(node('rect', {
         x: cx - bw / 2, y: top, width: bw, height: h, rx: 3
-      }, { fill: 'var(--series-1)' }));
+      }, { fill: colorFor(opts, i) }));
       if (opts.valueLabels) {
         var ly = v >= 0 ? top - 6 : top + h + 12;
         label(svg, cx, ly, fmt(v), { anchor: 'middle', size: 10, fill: 'var(--text-primary)' });
@@ -179,7 +185,7 @@
       label(svg, padL - 10, cy, name, { anchor: 'end', size: 11, fill: 'var(--text-primary)' });
       svg.appendChild(node('circle', {
         cx: x(values[i]), cy: cy, r: 5, 'stroke-width': 2
-      }, { fill: 'var(--series-1)', stroke: 'var(--surface-1)' }));
+      }, { fill: colorFor(opts, i), stroke: 'var(--surface-1)' }));
       label(svg, x(values[i]) + 9, cy, fmt(values[i]), { anchor: 'start', size: 10, fill: 'var(--text-primary)' });
     });
   }
