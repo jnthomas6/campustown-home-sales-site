@@ -5,10 +5,15 @@ The site answers its questions in the browser, so it needs one row per sale with
 only the fields those questions use. Each row is an array:
 
     [city_index, campus_index, sale_price, beds, days_on_market,
-     sale_year, sale_month, miles_to_campus, tax_annual_amount]
+     sale_year, sale_month, miles_to_campus, tax_annual_amount,
+     latitude, longitude, living_area_sqft, year_built,
+     has_garage, has_basement, has_fireplace]
 
 Blank values are null. Days on market is contract_date minus list_date, and is
 null unless both dates are present. Year and month come from sale_date.
+Living area of 0 is treated as missing, because 0 square feet is not a real
+value. The three has_* fields are 1 (yes), 0 (no), or null (not reported).
+Coordinates are rounded to 5 decimal places, about 1 metre.
 No rows are removed here: the price rules are applied on the page, so every
 question can use the rule it asks for.
 
@@ -36,6 +41,13 @@ def number_or_none(text, kind=float):
     return kind(text) if text else None
 
 
+def yes_no_or_none(text):
+    text = text.strip()
+    if text == "":
+        return None
+    return 1 if int(float(text)) == 1 else 0
+
+
 def main() -> None:
     cities, campuses = [], []
     city_index, campus_index = {}, {}
@@ -56,6 +68,10 @@ def main() -> None:
             sold = parse_date(raw["sale_date"])
             days = (contracted - listed).days if listed and contracted else None
 
+            area = number_or_none(raw["living_area_sqft"], int)
+            if area == 0:
+                area = None
+
             rows.append([
                 city_index[city_key],
                 campus_index[raw["university"]],
@@ -66,6 +82,13 @@ def main() -> None:
                 sold.month if sold else None,
                 number_or_none(raw["miles_to_campus"]),
                 number_or_none(raw["tax_annual_amount"]),
+                round(float(raw["latitude"]), 5),
+                round(float(raw["longitude"]), 5),
+                area,
+                number_or_none(raw["year_built"], int),
+                yes_no_or_none(raw["has_garage"]),
+                yes_no_or_none(raw["has_basement"]),
+                yes_no_or_none(raw["has_fireplace"]),
             ])
 
     output = {
@@ -73,6 +96,8 @@ def main() -> None:
         "columns": [
             "city_index", "campus_index", "sale_price", "beds", "days_on_market",
             "sale_year", "sale_month", "miles_to_campus", "tax_annual_amount",
+            "latitude", "longitude", "living_area_sqft", "year_built",
+            "has_garage", "has_basement", "has_fireplace",
         ],
         "cities": cities,
         "campuses": campuses,
