@@ -8,6 +8,8 @@
   --text-secondary: #52514e;
   --text-muted: #898781;
   --series-1: #2a78d6;
+  --accent: #eb6834;
+  --quiet: #b9b8b0;
   --gridline: #e1e0d9;
   --border: rgba(11, 11, 11, 0.10);
   --control-bg: #ffffff;
@@ -22,6 +24,8 @@
     --text-secondary: #c3c2b7;
     --text-muted: #898781;
     --series-1: #3987e5;
+    --accent: #d95926;
+    --quiet: #4f4f4b;
     --gridline: #2c2c2a;
     --border: rgba(255, 255, 255, 0.10);
     --control-bg: #232321;
@@ -36,6 +40,8 @@
   --text-secondary: #c3c2b7;
   --text-muted: #898781;
   --series-1: #3987e5;
+  --accent: #d95926;
+  --quiet: #4f4f4b;
   --gridline: #2c2c2a;
   --border: rgba(255, 255, 255, 0.10);
   --control-bg: #232321;
@@ -159,6 +165,11 @@ a { color: var(--text-primary); }
   background: var(--series-1);
   border-radius: 0 4px 4px 0;
 }
+/* Answer cities stand out in the accent colour; the rest are quiet */
+.bar-fill.is-accent { background: var(--accent); }
+.bar-fill.is-quiet { background: var(--quiet); }
+.data-table tr.is-answer td { font-weight: 600; }
+.data-table tr.is-answer td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
 .bar-value {
   position: absolute;
   top: 50%;

@@ -81,7 +81,7 @@
   function setText(id, text) { document.getElementById(id).textContent = text; }
 
   // headers: array of strings. body: array of arrays of strings. numericFrom: first numeric column index.
-  function table(headers, body, numericFrom) {
+  function table(headers, body, numericFrom, highlights) {
     var wrap = el('div', 'table-wrap');
     var t = el('table', 'data-table');
     var thead = el('thead');
@@ -92,8 +92,8 @@
     thead.appendChild(headRow);
     t.appendChild(thead);
     var tbody = el('tbody');
-    body.forEach(function (cells) {
-      var tr = el('tr');
+    body.forEach(function (cells, rowIndex) {
+      var tr = el('tr', highlights && highlights[rowIndex] ? 'is-answer' : '');
       cells.forEach(function (c, i) {
         tr.appendChild(el('td', i >= numericFrom ? 'num' : '', c));
       });
@@ -114,7 +114,7 @@
       li.appendChild(el('span', 'bar-name', it.label));
       var track = el('span', 'bar-track');
       var width = max > 0 ? it.value / max * 62 : 0;
-      var fill = el('span', 'bar-fill');
+      var fill = el('span', 'bar-fill' + (it.accent === undefined ? '' : (it.accent ? ' is-accent' : ' is-quiet')));
       fill.style.width = width.toFixed(2) + '%';
       var value = el('span', 'bar-value', it.text);
       value.style.left = 'calc(' + width.toFixed(2) + '% + 0.5rem)';
@@ -181,7 +181,7 @@
     setText('a1', joinNames(top.map(function (t) { return t.name; })) +
       (top.length > 1 ? ' tie for' : ' has') + ' the highest median sale price: ' + usd(top[0].value) + '.');
     bars(document.getElementById('v1'), items.map(function (it) {
-      return { label: it.name, value: it.value, text: usd(it.value) };
+      return { label: it.name, value: it.value, text: usd(it.value), accent: top.indexOf(it) >= 0 };
     }));
   }
 
@@ -216,7 +216,7 @@
       ['City', 'Sales', 'Mean', 'Median', 'Gap above median'],
       items.map(function (it) {
         return [it.name, num(it.sales), usd(it.mean), usd(it.median), pctText(it.value)];
-      }), 1));
+      }), 1, items.map(function (it, i) { return i === 0; })));
   }
 
   // ---------- Q3: rank by mean, all rows vs price scope ----------
@@ -252,7 +252,7 @@
         var change = a === s ? 'No change' : (Math.abs(s - a) + (Math.abs(s - a) === 1 ? ' position ' : ' positions ') +
           (s > a ? 'down' : 'up'));
         return [it.name, String(a), String(s), change];
-      }), 1));
+      }), 1, sorted.map(function (it) { return rankA[it.name] !== rankS[it.name]; })));
   }
 
   // ---------- Q4: change in median sale price, campus area, 2024 to 2025 ----------
@@ -283,6 +283,7 @@
       return shortCampus(it.name);
     }), items.map(function (it) { return it.value; }), {
       format: function (v) { return dec(v) + '%'; },
+      highlight: items.map(function (it, i) { return i === 0 || it.value < 0; }),
       valueLabels: true,
       rotateLabels: true,
       height: 320,
@@ -292,7 +293,7 @@
       ['Campus area', 'Sales 2024', 'Median 2024', 'Sales 2025', 'Median 2025', 'Change'],
       items.map(function (it) {
         return [it.name, num(it.n24), usd(it.m24), num(it.n25), usd(it.m25), signedPct(it.value)];
-      }), 1));
+      }), 1, items.map(function (it, i) { return i === 0 || it.value < 0; })));
   }
 
   // ---------- Q5: median days on market, campus area ----------
@@ -311,7 +312,8 @@
 
     document.getElementById('v5').replaceChildren(table(
       ['Campus area', 'Sales used', 'Median days on market'],
-      items.map(function (it) { return [it.name, num(it.n), dec(it.value)]; }), 1));
+      items.map(function (it) { return [it.name, num(it.n), dec(it.value)]; }), 1,
+      items.map(function (it) { return slow.indexOf(it) >= 0 || fast.indexOf(it) >= 0; })));
   }
 
   // ---------- Q6: annual tax as a share of sale price, campus area ----------
@@ -335,7 +337,8 @@
     setText('n6', 'Uses ' + num(valid.length) + ' of ' + num(scope.length) +
       ' sales in the price scope. Left out: a missing tax amount, or a tax of $0 or 10% or more of the sale price.');
     bars(document.getElementById('v6'), items.map(function (it) {
-      return { label: it.name, value: it.value, text: pctText(it.value) };
+      return { label: it.name, value: it.value, text: pctText(it.value),
+        accent: high.indexOf(it) >= 0 || low.indexOf(it) >= 0 };
     }));
   }
 
@@ -359,11 +362,13 @@
     window.SiteCharts.dot(document.getElementById('c7'), items.map(function (it) { return it.name; }),
       items.map(function (it) { return it.value; }), {
         format: usd,
+        highlight: items.map(function (it) { return low.indexOf(it) >= 0; }),
         label: 'Dot plot of median sale price by city for ' + beds + '-bedroom sales'
       });
     document.getElementById('v7').replaceChildren(table(
       ['City', 'Sales', 'Median sale price'],
-      items.map(function (it) { return [it.name, num(it.n), usd(it.value)]; }), 1));
+      items.map(function (it) { return [it.name, num(it.n), usd(it.value)]; }), 1,
+      items.map(function (it) { return low.indexOf(it) >= 0; })));
   }
 
   // ---------- Q8: shortest median days on market for a price range ----------
@@ -394,7 +399,8 @@
       num(short[0].n) + ' sales used).');
     document.getElementById('v8').replaceChildren(table(
       ['City', 'Sales used', 'Median days on market'],
-      items.map(function (it) { return [it.name, num(it.n), dec(it.value)]; }), 1));
+      items.map(function (it) { return [it.name, num(it.n), dec(it.value)]; }), 1,
+      items.map(function (it) { return short.indexOf(it) >= 0; })));
   }
 
   // ---------- Q9: sales by month, one city and year, all rows with a sale date ----------
